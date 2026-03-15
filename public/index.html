@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eyeshadow vault</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAF8F5;--surf:#fff;--surf2:#F3F0EC;
+  --brd:rgba(0,0,0,.09);--brd2:rgba(0,0,0,.18);
+  --tx:#1A1611;--tx2:#7A7067;--tx3:#B0A89E;
+  --acc:#C9876A;--accl:#F7EDE7;
+  --red:#C0392B;--redbg:#FEF0F0;
+  --r:12px;--rs:8px;
+  --sh:0 2px 16px rgba(0,0,0,.07);--sh2:0 8px 40px rgba(0,0,0,.13)
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#141412;--surf:#1C1A17;--surf2:#252219;
+  --brd:rgba(255,255,255,.09);--brd2:rgba(255,255,255,.2);
+  --tx:#F0EDE8;--tx2:#9B9187;--tx3:#5A544F;--accl:#2A1E15
+}}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+.app{display:flex;min-height:100vh}
+.side{width:215px;flex-shrink:0;background:var(--surf);border-right:1px solid var(--brd);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:300;padding:1.75rem 1.5rem 1.5rem;line-height:1.2}
+.logo em{color:var(--acc);font-style:italic}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:9px 1.5rem;font-size:13px;color:var(--tx2);cursor:pointer;border-left:2px solid transparent;transition:all .15s;user-select:none;border:none;background:transparent;width:100%;text-align:left;font-family:'DM Sans',sans-serif}
+.nav-btn:hover{color:var(--tx);background:var(--bg)}
+.nav-btn.on{color:var(--tx);font-weight:500;border-left-color:var(--acc);background:var(--accl)}
+.nav-icon{width:16px;text-align:center;flex-shrink:0}
+.side-foot{margin-top:auto;padding:1.25rem 1.5rem;border-top:1px solid var(--brd);display:flex;flex-direction:column;gap:10px}
+.stats{display:flex;justify-content:space-between}
+.snum{font-size:19px;font-weight:500;font-family:'Cormorant Garamond',serif}
+.slbl{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px}
+.main{flex:1;min-width:0;padding:2rem 2.5rem}
+.pg{display:none}.pg.on{display:block}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+.pt{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:300;letter-spacing:-.4px}
+.btn{padding:8px 17px;border-radius:var(--rs);font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.btn-dark{background:var(--tx);color:var(--bg)}.btn-dark:hover{opacity:.85}
+.btn-line{background:transparent;border:1px solid var(--brd2);color:var(--tx2)}.btn-line:hover{background:var(--surf2);color:var(--tx)}
+.btn-acc{background:var(--acc);color:#fff}.btn-acc:hover{opacity:.88}
+.btn-red{background:var(--redbg);color:var(--red);border:1px solid rgba(192,57,43,.2)}.btn-red:hover{background:#fddede}
+.btn-sm{padding:5px 11px;font-size:12px}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.fbar input,.fbar select{font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 11px;border:1px solid var(--brd);border-radius:var(--rs);background:var(--surf);color:var(--tx);outline:none}
+.fbar input:focus,.fbar select:focus{border-color:var(--acc)}
+.fbar input{flex:1;min-width:140px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.chip{padding:4px 11px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--brd);background:var(--surf);color:var(--tx2);transition:all .15s;user-select:none;font-family:'DM Sans',sans-serif}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:11px}
+.scard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.scard:hover{box-shadow:var(--sh);transform:translateY(-2px)}
+.scard.sel{border:2px solid var(--acc)}
+.sthumb{height:80px;width:100%;position:relative;overflow:hidden;background:var(--surf2)}
+.sthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.sw{position:absolute;inset:0}
+.glt{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.8) 1px,transparent 1px);background-size:8px 8px;opacity:.4}
+.ebadge{position:absolute;top:5px;left:5px;font-size:9px;font-weight:600;padding:2px 5px;border-radius:4px}
+.eb-ok{background:rgba(29,158,117,.85);color:#fff}
+.eb-soon{background:rgba(186,117,23,.9);color:#fff}
+.eb-exp{background:rgba(192,57,43,.9);color:#fff}
+.sinfo{padding:9px 10px 10px}
+.sname{font-size:12px;font-weight:500;color:var(--tx);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ssub{font-size:11px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+.ftag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:20px;font-weight:500}
+.ft-m{background:#F0EDE8;color:#7A7067}.ft-sh{background:#EEF0FB;color:#6B65CC}
+.ft-gl{background:#FEF7E5;color:#A07818}.ft-du{background:#E5F7F2;color:#1A7A60}
+.ft-pr{background:#FCF0F4;color:#C0567E}.ft-ot{background:#F0EDE8;color:#7A7067}
+.chk{position:absolute;top:7px;right:7px;width:20px;height:20px;border-radius:50%;background:var(--acc);display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.scard.sel .chk{display:flex}
+.chk svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.empty{grid-column:1/-1;text-align:center;padding:3.5rem 1rem;color:var(--tx3);font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(20,16,12,.5);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.on{opacity:1;pointer-events:all}
+.modal{background:var(--surf);border-radius:16px;padding:1.75rem;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:var(--sh2);transform:translateY(10px);transition:transform .2s}
+.ov.on .modal{transform:none}
+.modal-w{max-width:620px}
+.mt{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:300;margin-bottom:1.4rem}
+.mtabs{display:flex;gap:2px;background:var(--surf2);border-radius:var(--rs);padding:3px;margin-bottom:1.4rem}
+.mtab{flex:1;padding:7px;text-align:center;border-radius:6px;font-size:13px;cursor:pointer;color:var(--tx2);transition:all .15s;user-select:none}
+.mtab.on{background:var(--surf);color:var(--tx);font-weight:500;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tpane{display:none}.tpane.on{display:block}
+.fr{margin-bottom:13px}
+.fl{display:block;font-size:11px;font-weight:500;color:var(--tx2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.fi{width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 11px;border:1px solid var(--brd);border-radius:var(--rs);background:var(--bg);color:var(--tx);outline:none}
+.fi:focus{border-color:var(--acc)}
+textarea.fi{resize:vertical;min-height:65px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cprow{display:flex;gap:8px;align-items:center}
+input[type=color]{width:42px;height:38px;padding:2px;border-radius:var(--rs);border:1px solid var(--brd);cursor:pointer;background:var(--bg)}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fopt{padding:7px 4px;text-align:center;border:1px solid var(--brd);border-radius:var(--rs);cursor:pointer;font-size:12px;color:var(--tx2);background:var(--bg);transition:all .15s;user-select:none;font-family:'DM Sans',sans-serif}
+.fopt:hover{background:var(--surf2)}
+.fopt.on{border-color:var(--acc);color:var(--acc);background:var(--accl);font-weight:500}
+.mf{display:flex;gap:8px;margin-top:1.4rem}
+.mf .btn{flex:1;justify-content:center}
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:7px;margin-bottom:10px}
+.ri{position:relative;border-radius:var(--rs);overflow:hidden;border:1.5px solid var(--brd);aspect-ratio:1;cursor:pointer}
+.ri img{width:100%;height:100%;object-fit:cover;display:block}
+.ri.star{border-color:var(--acc);border-width:2.5px}
+.ri-del{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;opacity:0;border:none;cursor:pointer;transition:opacity .15s}
+.ri:hover .ri-del{opacity:1}
+.ri-star{position:absolute;bottom:3px;left:3px;font-size:9px;background:rgba(201,135,106,.9);color:#fff;border-radius:3px;padding:1px 4px}
+.uz{border:1.5px dashed var(--brd2);border-radius:var(--rs);padding:15px;text-align:center;cursor:pointer;font-size:13px;color:var(--tx3);position:relative;transition:all .2s}
+.uz:hover{border-color:var(--acc);color:var(--acc)}
+.uz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dhero{width:100%;height:170px;border-radius:var(--r);margin-bottom:1.25rem;position:relative;overflow:hidden;background:var(--surf2)}
+.dhero img{width:100%;height:100%;object-fit:cover}
+.drefs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.dref{width:48px;height:48px;border-radius:var(--rs);object-fit:cover;border:1px solid var(--brd);cursor:pointer;transition:border-color .15s}
+.dref.star{border-color:var(--acc);border-width:2px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:11px}
+.lcard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:13px;cursor:pointer;transition:all .2s}
+.lcard:hover{box-shadow:var(--sh);transform:translateY(-1px)}
+.lcname{font-size:14px;font-weight:500;margin-bottom:8px}
+.lcdots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.ldot{width:26px;height:26px;border-radius:50%;overflow:hidden;position:relative;box-shadow:0 1px 4px rgba(0,0,0,.15);flex-shrink:0}
+.ldot img,.ldot .fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lcsub{font-size:11px;color:var(--tx3)}
+.builder-box{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:1.25rem;margin-top:1.5rem}
+.bpal{display:flex;gap:8px;flex-wrap:wrap;min-height:68px;padding:10px;border:1.5px dashed var(--brd2);border-radius:var(--r);margin-bottom:10px;align-items:center}
+.bdot{width:40px;height:40px;border-radius:50%;overflow:hidden;position:relative;cursor:pointer;box-shadow:0 2px 7px rgba(0,0,0,.15);flex-shrink:0;transition:transform .15s}
+.bdot:hover{transform:scale(1.1)}
+.bdot img,.bdot .fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bhint{font-size:13px;color:var(--tx3)}
+.brow{display:flex;gap:7px;margin-bottom:1rem}
+.brow input{flex:1}
+.lpg{margin-bottom:1.25rem}
+.lph{font-size:11px;font-weight:500;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.lps{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:.5px solid var(--brd)}
+.lpd{width:30px;height:30px;border-radius:50%;overflow:hidden;flex-shrink:0;position:relative}
+.lpd img,.lpd .fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.method-tabs{display:flex;gap:2px;background:var(--surf2);border-radius:var(--rs);padding:3px;margin-bottom:1.5rem}
+.method-tab{flex:1;padding:10px;text-align:center;border-radius:6px;cursor:pointer;transition:all .15s;user-select:none}
+.method-tab.on{background:var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.method-tab-title{font-size:14px;font-weight:500;color:var(--tx);margin-bottom:2px}
+.method-tab-sub{font-size:12px;color:var(--tx2)}
+.method-tab:not(.on) .method-tab-title{color:var(--tx2)}
+.mpane{display:none}.mpane.on{display:block}
+.dz{border:2px dashed var(--brd2);border-radius:var(--r);padding:2.5rem 2rem;text-align:center;cursor:pointer;position:relative;background:var(--surf);transition:all .2s}
+.dz:hover,.dz.over{border-color:var(--acc);background:var(--accl)}
+.dz input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-icon{font-size:32px;margin-bottom:8px}
+.dz-t{font-size:15px;font-weight:500;margin-bottom:3px}
+.dz-s{font-size:13px;color:var(--tx3)}
+.prev{width:100%;max-height:260px;object-fit:contain;border-radius:var(--rs);margin:1rem 0;border:1px solid var(--brd);display:none}
+.st{font-size:14px;color:var(--tx2);min-height:22px;margin:8px 0}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--brd2);border-top-color:var(--acc);border-radius:50%;animation:rot .7s linear infinite;margin-right:5px;vertical-align:middle}
+@keyframes rot{to{transform:rotate(360deg)}}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px;margin:1rem 0}
+.sc{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden;transition:opacity .2s}
+.sc.skip{opacity:.35}
+.sc-sw{height:68px;position:relative;cursor:pointer}
+.sc-fill{position:absolute;inset:0;transition:filter .2s}
+.sc.skip .sc-fill{filter:grayscale(1)}
+.sc-ov{position:absolute;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+.sc-sw:hover .sc-ov{opacity:1}
+.sc-tog{width:26px;height:26px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.sc-b{padding:8px 9px}
+.sc-b input,.sc-b select{width:100%;font-family:'DM Sans',sans-serif;font-size:11px;padding:4px 6px;border:1px solid var(--brd);border-radius:5px;background:var(--bg);color:var(--tx);outline:none;margin-bottom:4px}
+.sc-b input:focus,.sc-b select:focus{border-color:var(--acc)}
+.sc-lbl{font-size:10px;color:var(--tx3);text-align:center}
+.sc:not(.skip) .sc-lbl{color:var(--acc)}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--surf);border:1px solid var(--brd);border-radius:var(--rs);padding:13px 15px;margin-bottom:1rem}
+.pm label{display:block;font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.pm input{width:100%;font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 9px;border:1px solid var(--brd);border-radius:var(--rs);background:var(--bg);color:var(--tx);outline:none}
+.pm input:focus{border-color:var(--acc)}
+.sf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:.9rem;border-top:1px solid var(--brd)}
+.sc-cnt{flex:1;font-size:13px;color:var(--tx2)}
+.bk-card{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:1.5rem;margin-bottom:1rem}
+.bk-card h3{font-size:15px;font-weight:500;margin-bottom:.5rem;color:var(--tx)}
+.bk-card p{font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:1rem}
+.palg{margin-bottom:2.25rem}
+.palgh{display:flex;align-items:baseline;gap:10px;margin-bottom:.9rem;padding-bottom:7px;border-bottom:1px solid var(--brd)}
+.palgn{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:300}
+.palgb{font-size:12px;color:var(--tx3)}
+.palgc{font-size:11px;color:var(--tx3);margin-left:auto}
+@media(max-width:680px){.side{display:none}.main{padding:1rem}.r2{grid-template-columns:1fr}.pm{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="side">
+    <div class="logo">eyeshadow<br><em>vault</em></div>
+    <div style="display:flex;flex-direction:column">
+      <button class="nav-btn on" id="nb-shades"   onclick="go('shades')">  <span class="nav-icon">◈</span> тени</button>
+      <button class="nav-btn"    id="nb-add"       onclick="go('add')">    <span class="nav-icon">✦</span> добавить палеткой</button>
+      <button class="nav-btn"    id="nb-looks"     onclick="go('looks')">  <span class="nav-icon">◑</span> подобрать образ</button>
+      <button class="nav-btn"    id="nb-palettes"  onclick="go('palettes')"><span class="nav-icon">▦</span> мои палетки</button>
+      <button class="nav-btn"    id="nb-backup"    onclick="go('backup')"> <span class="nav-icon">💾</span> резервная копия</button>
+    </div>
+    <div class="side-foot">
+      <div class="stats">
+        <div><div class="snum" id="st-n">0</div><div class="slbl">теней</div></div>
+        <div style="text-align:right"><div class="snum" id="st-l">0</div><div class="slbl">образов</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- ТЕНИ -->
+    <div class="pg on" id="pg-shades">
+      <div class="ph">
+        <div class="pt">коллекция теней</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button class="btn btn-line btn-sm" onclick="go('add')">✦ добавить палеткой</button>
+          <button class="btn btn-dark" onclick="openAdd()">+ добавить одну</button>
+        </div>
+      </div>
+      <div class="fbar">
+        <input id="sq" type="text" placeholder="поиск..." oninput="renderShades()">
+        <select id="sfb" onchange="renderShades()"><option value="">все бренды</option></select>
+        <select id="sfp" onchange="renderShades()"><option value="">все палетки</option></select>
+      </div>
+      <div class="chips">
+        <div class="chip on" onclick="setFF(this,'')">все</div>
+        <div class="chip" onclick="setFF(this,'матовый')">матовый</div>
+        <div class="chip" onclick="setFF(this,'шиммер')">шиммер</div>
+        <div class="chip" onclick="setFF(this,'глиттер')">✦ глиттер</div>
+        <div class="chip" onclick="setFF(this,'дуохром')">дуохром</div>
+        <div class="chip" onclick="setFF(this,'прессованный')">прессованный</div>
+      </div>
+      <div class="grid" id="shades-grid"></div>
+    </div>
+
+    <!-- ДОБАВИТЬ ПАЛЕТКОЙ -->
+    <div class="pg" id="pg-add">
+      <div class="ph"><div class="pt">добавить тени целой палеткой</div></div>
+      <p style="font-size:14px;color:var(--tx2);margin-bottom:1rem;line-height:1.7">Выбери способ: найти по названию в интернете или загрузить фото.</p>
+      <div class="method-tabs">
+        <div class="method-tab on" id="mt-web" onclick="switchMethod('web')">
+          <div class="method-tab-title">🔍 Найти в интернете</div>
+          <div class="method-tab-sub">по названию палетки</div>
+        </div>
+        <div class="method-tab" id="mt-photo" onclick="switchMethod('photo')">
+          <div class="method-tab-title">📷 Скан фото</div>
+          <div class="method-tab-sub">загрузи фото палетки</div>
+        </div>
+      </div>
+      <div class="mpane on" id="mp-web">
+        <div style="display:flex;gap:9px;margin-bottom:1rem">
+          <input id="af-q" type="text" class="fi" style="flex:1" placeholder="Urban Decay Naked 3, Charlotte Tilbury Pillow Talk..." onkeydown="if(event.key==='Enter')doAF()">
+          <button class="btn btn-acc" onclick="doAF()">🔍 найти</button>
+        </div>
+        <div class="st" id="af-st"></div>
+        <div id="af-res" style="display:none">
+          <div id="af-hdr" style="display:flex;align-items:center;gap:10px;background:var(--surf);border:1px solid var(--brd);border-radius:var(--rs);padding:13px 15px;margin-bottom:1rem"></div>
+          <div class="pm">
+            <div><label>бренд</label><input id="af-brand" type="text"></div>
+            <div><label>палетка</label><input id="af-pal" type="text"></div>
+          </div>
+          <div class="sc-grid" id="af-cards"></div>
+          <div class="sf">
+            <div class="sc-cnt" id="af-cnt"></div>
+            <button class="btn btn-line btn-sm" onclick="resetAF()">сбросить</button>
+            <button class="btn btn-acc" onclick="addAF()">добавить в базу</button>
+          </div>
+        </div>
+      </div>
+      <div class="mpane" id="mp-photo">
+        <div class="dz" id="dz" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="onDrop(event)">
+          <input type="file" accept="image/*" onchange="onFile(event)">
+          <div class="dz-icon">📷</div>
+          <div class="dz-t">загрузи фото палетки</div>
+          <div class="dz-s">перетащи или нажми · JPG PNG HEIC WEBP</div>
+        </div>
+        <img id="sc-prev" class="prev" alt="">
+        <div class="st" id="sc-st"></div>
+        <div id="sc-res" style="display:none">
+          <div class="pm">
+            <div><label>бренд</label><input id="sc-brand" type="text" placeholder="Urban Decay..."></div>
+            <div><label>палетка</label><input id="sc-pal" type="text" placeholder="Naked 3..."></div>
+          </div>
+          <div class="sc-grid" id="sc-cards"></div>
+          <div class="sf">
+            <div class="sc-cnt" id="sc-cnt"></div>
+            <button class="btn btn-line btn-sm" onclick="resetScan()">сбросить</button>
+            <button class="btn btn-acc" onclick="addScan()">добавить в базу</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ОБРАЗЫ -->
+    <div class="pg" id="pg-looks">
+      <div class="ph">
+        <div class="pt">подобрать образ</div>
+        <button class="btn btn-dark" onclick="openBuilder()">+ новый образ</button>
+      </div>
+      <div class="lgrid" id="lgrid"></div>
+      <div id="builder-wrap" style="display:none">
+        <div class="builder-box">
+          <div style="font-size:12px;font-weight:500;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.75rem">собери образ — нажимай на тени</div>
+          <div class="bpal" id="bpal"><span class="bhint">нажми на тень ниже</span></div>
+          <div class="brow">
+            <input type="text" class="fi" id="bn" placeholder="название образа">
+            <button class="btn btn-dark btn-sm" onclick="saveLook()">сохранить</button>
+            <button class="btn btn-line btn-sm" onclick="closeBuilder()">✕</button>
+          </div>
+          <div class="grid" id="bgrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- МОИ ПАЛЕТКИ -->
+    <div class="pg" id="pg-palettes">
+      <div class="ph"><div class="pt">мои палетки</div></div>
+      <div id="pal-view"></div>
+    </div>
+
+    <!-- РЕЗЕРВНАЯ КОПИЯ -->
+    <div class="pg" id="pg-backup">
+      <div class="ph"><div class="pt">резервная копия</div></div>
+      <div class="bk-card">
+        <h3>💾 Скачать базу теней</h3>
+        <p>Сохрани все тени и образы в JSON-файл на своё устройство. Храни как резервную копию или перенеси на другой компьютер.</p>
+        <button class="btn btn-dark" onclick="exportDB()">Скачать свою базу теней</button>
+      </div>
+      <div class="bk-card">
+        <h3>📂 Восстановить из файла</h3>
+        <p>Загрузи ранее сохранённый файл — тени и образы будут добавлены в текущую базу. Дубликаты пропускаются.</p>
+        <label class="btn btn-line" style="cursor:pointer">
+          Выбрать файл для восстановления
+          <input type="file" accept=".json" onchange="importDB(event)" style="display:none">
+        </label>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="ov" id="m-add" onclick="if(event.target===this)closeAdd()">
+  <div class="modal modal-w">
+    <div class="mt" id="m-add-t">новая тень</div>
+    <div class="mtabs">
+      <div class="mtab on" onclick="switchTab(this,'tp-info')">основное</div>
+      <div class="mtab" onclick="switchTab(this,'tp-refs')">референсы</div>
+    </div>
+    <div class="tpane on" id="tp-info">
+      <div class="r2">
+        <div class="fr"><label class="fl">название *</label><input class="fi" id="fn" type="text" placeholder="Rose Gold..."></div>
+        <div class="fr"><label class="fl">бренд</label><input class="fi" id="fbr" type="text"></div>
+      </div>
+      <div class="r2">
+        <div class="fr"><label class="fl">палетка</label><input class="fi" id="fp" type="text"></div>
+        <div class="fr"><label class="fl">срок годности</label><input class="fi" id="fex" type="text" placeholder="12M или 2026-03"></div>
+      </div>
+      <div class="fr">
+        <label class="fl">цвет</label>
+        <div class="cprow">
+          <input type="color" id="fc" value="#C9876A" oninput="syncHex(this.value)">
+          <input class="fi" id="fh" type="text" placeholder="#C9876A" oninput="syncCol(this.value)">
+        </div>
+      </div>
+      <div class="fr">
+        <label class="fl">финиш</label>
+        <div class="fgrid">
+          <div class="fopt on" onclick="pickFin(this,'матовый')">матовый</div>
+          <div class="fopt" onclick="pickFin(this,'шиммер')">шиммер</div>
+          <div class="fopt" onclick="pickFin(this,'глиттер')">✦ глиттер</div>
+          <div class="fopt" onclick="pickFin(this,'дуохром')">дуохром</div>
+          <div class="fopt" onclick="pickFin(this,'прессованный')">прессованный</div>
+          <div class="fopt" onclick="pickFin(this,'другой')">другой</div>
+        </div>
+      </div>
+      <div class="fr"><label class="fl">заметки</label><textarea class="fi" id="fno" placeholder="пигментация, текстура, сезон..."></textarea></div>
+    </div>
+    <div class="tpane" id="tp-refs">
+      <p style="font-size:13px;color:var(--tx2);margin-bottom:12px;line-height:1.6">Загрузи свотчи или фото. Нажми на фото — оно станет превью карточки (★).</p>
+      <div class="rg" id="rg"></div>
+      <div class="uz"><input type="file" accept="image/*" multiple onchange="handleRefs(event)">📎 загрузить фото</div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-line" onclick="closeAdd()">отмена</button>
+      <button class="btn btn-dark" onclick="saveShade()">сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="ov" id="m-det" onclick="if(event.target===this)closeDet()">
+  <div class="modal" id="m-det-b"></div>
+</div>
+
+<!-- LOOK DETAIL MODAL -->
+<div class="ov" id="m-look" onclick="if(event.target===this)closeLookMod()">
+  <div class="modal" id="m-look-b"></div>
+</div>
+
+<script>
+
+// ═══════════════════════════
+// STATE
+// ═══════════════════════════
+var DB = {
+  shades: JSON.parse(localStorage.getItem('ev5_s') || '[]'),
+  looks:  JSON.parse(localStorage.getItem('ev5_l') || '[]')
+};
+var cLook = [], cFF = '', cFin = 'матовый', editId = null, pendRefs = [];
+var scData = [], afData = {}, afSkip = {};
+var scB64 = null, scMime = 'image/jpeg';
+var PAGES = ['shades','add','looks','palettes','backup'];
+
+// ═══════════════════════════
+// PERSIST
+// ═══════════════════════════
+function save() {
+  localStorage.setItem('ev5_s', JSON.stringify(DB.shades));
+  localStorage.setItem('ev5_l', JSON.stringify(DB.looks));
+  document.getElementById('st-n').textContent = DB.shades.length;
+  document.getElementById('st-l').textContent = DB.looks.length;
+}
+
+// ═══════════════════════════
+// NAV
+// ═══════════════════════════
+function go(p) {
+  PAGES.forEach(function(x) {
+    var pg = document.getElementById('pg-'+x);
+    var nb = document.getElementById('nb-'+x);
+    if(pg) pg.classList.toggle('on', x===p);
+    if(nb) nb.classList.toggle('on', x===p);
+  });
+  if (p==='looks')    renderLooks();
+  if (p==='palettes') renderPals();
+}
+
+// ═══════════════════════════
+// EXPIRY
+// ═══════════════════════════
+function expInfo(s) {
+  var v = (s.expiry||'').trim(); if (!v) return null;
+  if (/^\d+M$/i.test(v)) return {cls:'eb-ok', txt:v};
+  var d = null;
+  var m1 = v.match(/^(\d{4})[-\/](\d{2})$/);
+  if (m1) d = new Date(+m1[1],+m1[2]-1,28);
+  var m2 = v.match(/^(\d{2})\.(\d{4})$/);
+  if (m2) d = new Date(+m2[2],+m2[1]-1,28);
+  if (!d && !isNaN(new Date(v))) d = new Date(v);
+  if (!d) return {cls:'eb-ok', txt:v};
+  var diff = (d - Date.now()) / 86400000;
+  if (diff<0)  return {cls:'eb-exp',  txt:'истёк'};
+  if (diff<60) return {cls:'eb-soon', txt:'скоро'};
+  return {cls:'eb-ok', txt:(d.getMonth()+1)+'/'+d.getFullYear()};
+}
+
+// ═══════════════════════════
+// THUMB
+// ═══════════════════════════
+function thumb(s) {
+  if (!s.refs||!s.refs.length) return null;
+  var t = s.refs.find(function(r){return r.isThumb;});
+  return t ? t.dataUrl : null;
+}
+
+// ═══════════════════════════
+// FIN CSS
+// ═══════════════════════════
+var FC = {матовый:'m',шиммер:'sh',глиттер:'gl',дуохром:'du',прессованный:'pr'};
+function finCls(f) { return 'ft-'+(FC[f]||'ot'); }
+
+// ═══════════════════════════
+// SHADE CARD
+// ═══════════════════════════
+function card(s, mode) {
+  var ts  = thumb(s);
+  var sub = [s.brand,s.palette].filter(Boolean).join(' · ');
+  var sel = (mode==='look' && cLook.find(function(x){return x.id===s.id;})) ? 'sel' : '';
+  var fn  = mode==='look' ? 'pickLook('+s.id+')' : 'openDet('+s.id+')';
+  var ei  = expInfo(s);
+  var eb  = ei ? '<div class="ebadge '+ei.cls+'">'+ei.txt+'</div>' : '';
+  var glt = s.finish==='глиттер' ? '<div class="glt"></div>' : '';
+  var th  = ts ? '<img src="'+ts+'" loading="lazy">'+glt+eb
+                : '<div class="sw" style="background:'+s.color+'"></div>'+glt+eb;
+  return '<div class="scard '+sel+'" onclick="'+fn+'">'
+    +'<div class="sthumb">'+th+'</div>'
+    +'<div class="chk"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>'
+    +'<div class="sinfo"><div class="sname">'+xe(s.name)+'</div>'
+    +(sub?'<div class="ssub">'+xe(sub)+'</div>':'')
+    +(s.finish?'<span class="ftag '+finCls(s.finish)+'">'+s.finish+'</span>':'')
+    +'</div></div>';
+}
+
+// ═══════════════════════════
+// SHADES
+// ═══════════════════════════
+function setFF(el, f) {
+  cFF=f;
+  document.querySelectorAll('.chips .chip').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on');
+  renderShades();
+}
+function getFilt() {
+  var q=document.getElementById('sq').value.toLowerCase();
+  var b=document.getElementById('sfb').value;
+  var p=document.getElementById('sfp').value;
+  return DB.shades.filter(function(s){
+    return (!q||s.name.toLowerCase().includes(q)||(s.brand||'').toLowerCase().includes(q)||(s.palette||'').toLowerCase().includes(q))
+        && (!b||s.brand===b) && (!p||s.palette===p) && (!cFF||s.finish===cFF);
+  });
+}
+function renderShades() {
+  var fs=getFilt(), g=document.getElementById('shades-grid');
+  g.innerHTML = fs.length ? fs.map(function(s){return card(s,'view');}).join('')
+    : '<div class="empty">'+(DB.shades.length?'ничего не найдено':'добавь первую тень →')+'</div>';
+}
+function updSel() {
+  var brs=[...new Set(DB.shades.map(function(s){return s.brand;}).filter(Boolean))].sort();
+  var pls=[...new Set(DB.shades.map(function(s){return s.palette;}).filter(Boolean))].sort();
+  var sb=document.getElementById('sfb'), sp=document.getElementById('sfp');
+  var bv=sb.value, pv=sp.value;
+  sb.innerHTML='<option value="">все бренды</option>'+brs.map(function(b){return'<option>'+xe(b)+'</option>';}).join('');
+  sp.innerHTML='<option value="">все палетки</option>'+pls.map(function(p){return'<option>'+xe(p)+'</option>';}).join('');
+  sb.value=bv; sp.value=pv;
+}
+
+// ═══════════════════════════
+// ADD MODAL
+// ═══════════════════════════
+function syncHex(v) { document.getElementById('fh').value=v; }
+function syncCol(v) { if(/^#[0-9a-fA-F]{6}$/.test(v)) document.getElementById('fc').value=v; }
+
+function openAdd(pre) {
+  editId=null; pendRefs=[];
+  document.getElementById('m-add-t').textContent='новая тень';
+  ['fn','fbr','fp','fh','fno','fex'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('fc').value='#C9876A';
+  cFin='матовый';
+  document.querySelectorAll('.fopt').forEach(function(o){o.classList.toggle('on',o.textContent.trim()==='матовый');});
+  if (pre) {
+    if(pre.name)  document.getElementById('fn').value=pre.name;
+    if(pre.brand) document.getElementById('fbr').value=pre.brand;
+    if(pre.pal)   document.getElementById('fp').value=pre.pal;
+    if(pre.color) { document.getElementById('fc').value=pre.color; document.getElementById('fh').value=pre.color; }
+    if(pre.finish){ cFin=pre.finish; document.querySelectorAll('.fopt').forEach(function(o){o.classList.toggle('on',o.textContent.trim()===pre.finish);}); }
+  }
+  switchTab(document.querySelector('#m-add .mtab'), 'tp-info');
+  renderRG();
+  document.getElementById('m-add').classList.add('on');
+  setTimeout(function(){document.getElementById('fn').focus();},80);
+}
+function openEdit(id) {
+  var s=DB.shades.find(function(z){return z.id===id;}); if(!s)return;
+  editId=id; pendRefs=s.refs?s.refs.map(function(r){return Object.assign({},r);}):[];
+  document.getElementById('m-add-t').textContent='редактировать тень';
+  document.getElementById('fn').value=s.name||'';
+  document.getElementById('fbr').value=s.brand||'';
+  document.getElementById('fp').value=s.palette||'';
+  document.getElementById('fh').value=s.color||'';
+  document.getElementById('fno').value=s.notes||'';
+  document.getElementById('fex').value=s.expiry||'';
+  document.getElementById('fc').value=s.color||'#C9876A';
+  cFin=s.finish||'матовый';
+  document.querySelectorAll('.fopt').forEach(function(o){o.classList.toggle('on',o.textContent.trim()===cFin);});
+  switchTab(document.querySelector('#m-add .mtab'),'tp-info');
+  renderRG();
+  document.getElementById('m-add').classList.add('on');
+}
+function closeAdd() { document.getElementById('m-add').classList.remove('on'); }
+function pickFin(el,f) {
+  cFin=f;
+  document.querySelectorAll('.fopt').forEach(function(o){o.classList.remove('on');});
+  el.classList.add('on');
+}
+function switchTab(el, pane) {
+  document.querySelectorAll('#m-add .mtab').forEach(function(t){t.classList.remove('on');});
+  document.querySelectorAll('#m-add .tpane').forEach(function(p){p.classList.remove('on');});
+  el.classList.add('on');
+  document.getElementById(pane).classList.add('on');
+}
+function saveShade() {
+  var n=document.getElementById('fn').value.trim(); if(!n){document.getElementById('fn').focus();return;}
+  var obj={name:n,brand:document.getElementById('fbr').value.trim(),
+    palette:document.getElementById('fp').value.trim(),
+    color:document.getElementById('fc').value,
+    finish:cFin,notes:document.getElementById('fno').value.trim(),
+    expiry:document.getElementById('fex').value.trim(),
+    refs:pendRefs.map(function(r){return{dataUrl:r.dataUrl,isThumb:r.isThumb};})};
+  if(editId){var i=DB.shades.findIndex(function(s){return s.id===editId;});if(i>=0){obj.id=editId;DB.shades[i]=obj;}}
+  else{obj.id=Date.now()+Math.random();DB.shades.push(obj);}
+  save();closeAdd();renderShades();updSel();
+}
+
+// ═══════════════════════════
+// REFS
+// ═══════════════════════════
+function handleRefs(e) {
+  var files=Array.from(e.target.files),left=files.length;
+  files.forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(ev){pendRefs.push({dataUrl:ev.target.result,isThumb:pendRefs.length===0});if(--left===0)renderRG();};
+    r.readAsDataURL(f);
+  });
+  e.target.value='';
+}
+function renderRG() {
+  document.getElementById('rg').innerHTML=pendRefs.map(function(r,i){
+    return '<div class="ri'+(r.isThumb?' star':'')+'" onclick="setRT('+i+')">'
+      +'<img src="'+r.dataUrl+'" loading="lazy">'
+      +'<button class="ri-del" onclick="event.stopPropagation();delR('+i+')">✕</button>'
+      +(r.isThumb?'<div class="ri-star">★ превью</div>':'')
+      +'</div>';
+  }).join('');
+}
+function setRT(i){pendRefs.forEach(function(r,j){r.isThumb=(j===i);});renderRG();}
+function delR(i){pendRefs.splice(i,1);if(pendRefs.length&&!pendRefs.find(function(r){return r.isThumb;}))pendRefs[0].isThumb=true;renderRG();}
+
+// ═══════════════════════════
+// DETAIL
+// ═══════════════════════════
+function openDet(id) {
+  var s=DB.shades.find(function(z){return z.id===id;}); if(!s)return;
+  var ts=thumb(s), ei=expInfo(s);
+  var sub=[s.brand,s.palette].filter(Boolean).join(' · ');
+  var glt=s.finish==='глиттер'?'<div class="glt"></div>':'';
+  var hero=ts?'<div class="dhero"><img src="'+ts+'">'+glt+'</div>'
+              :'<div class="dhero"><div class="sw" style="background:'+s.color+'">'+glt+'</div></div>';
+  var refsHTML='';
+  if(s.refs&&s.refs.length>1){
+    refsHTML='<div class="drefs">'+s.refs.map(function(r,i){
+      return '<img class="dref'+(r.isThumb?' star':'')+'" src="'+r.dataUrl+'" onclick="setDT('+id+','+i+')" title="сделать превью">';
+    }).join('')+'</div>';
+  }
+  document.getElementById('m-det-b').innerHTML=hero
+    +'<div style="font-family:Cormorant Garamond,serif;font-size:25px;font-weight:300;margin-bottom:3px">'+xe(s.name)+'</div>'
+    +(sub?'<div style="color:var(--tx2);font-size:14px;margin-bottom:8px">'+xe(sub)+'</div>':'')
+    +(s.finish?'<span class="ftag '+finCls(s.finish)+'" style="margin-bottom:8px;display:inline-block">'+s.finish+'</span>':'')
+    +(ei?'<div style="font-size:12px;color:var(--tx2);margin-bottom:4px">срок: <b>'+ei.txt+'</b></div>':'')
+    +(s.notes?'<div style="font-size:14px;color:var(--tx2);line-height:1.6;padding:11px;background:var(--bg);border-radius:var(--rs);margin-top:8px">'+xe(s.notes)+'</div>':'')
+    +refsHTML
+    +'<div style="display:flex;gap:7px;margin-top:1.25rem">'
+    +'<button class="btn btn-line" style="flex:1" onclick="closeDet()">закрыть</button>'
+    +'<button class="btn btn-line" style="flex:1" onclick="closeDet();openEdit('+id+')">✏ изменить</button>'
+    +'<button class="btn btn-red" style="flex:1" onclick="delShade('+id+')">удалить</button>'
+    +'</div>';
+  document.getElementById('m-det').classList.add('on');
+}
+function closeDet(){document.getElementById('m-det').classList.remove('on');}
+function setDT(sid,ri){
+  var s=DB.shades.find(function(z){return z.id===sid;}); if(!s||!s.refs)return;
+  s.refs.forEach(function(r,i){r.isThumb=(i===ri);});
+  save();renderShades();openDet(sid);
+}
+function delShade(id){
+  if(!confirm('Удалить эту тень?'))return;
+  DB.shades=DB.shades.filter(function(s){return s.id!==id;});
+  DB.looks.forEach(function(l){l.shades=l.shades.filter(function(z){return z!==id;});});
+  save();closeDet();renderShades();updSel();
+}
+
+// ═══════════════════════════
+// LOOKS
+// ═══════════════════════════
+function openBuilder(){
+  cLook=[];document.getElementById('bn').value='';
+  document.getElementById('builder-wrap').style.display='block';
+  document.getElementById('builder-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+  renderLooks();
+}
+function closeBuilder(){document.getElementById('builder-wrap').style.display='none';cLook=[];}
+function pickLook(id){
+  var s=DB.shades.find(function(z){return z.id===id;}); if(!s)return;
+  var i=cLook.findIndex(function(z){return z.id===id;});
+  if(i>=0)cLook.splice(i,1); else if(cLook.length<10)cLook.push(s);
+  renderLooks();
+}
+function saveLook(){
+  if(!cLook.length)return;
+  var n=document.getElementById('bn').value.trim()||'образ '+(DB.looks.length+1);
+  DB.looks.push({id:Date.now(),name:n,shades:cLook.map(function(s){return s.id;})});
+  save();closeBuilder();renderLooks();
+}
+function delLook(id){DB.looks=DB.looks.filter(function(l){return l.id!==id;});save();renderLooks();}
+function renderLooks(){
+  var g=document.getElementById('lgrid');
+  g.innerHTML=DB.looks.length?DB.looks.map(function(l){
+    var ss=l.shades.map(function(id){return DB.shades.find(function(s){return s.id===id;});}).filter(Boolean);
+    var pals=[...new Set(ss.map(function(s){return s.palette||'';}).filter(Boolean))];
+    var dots=ss.slice(0,10).map(function(s){
+      var ts=thumb(s);
+      return '<div class="ldot">'+(ts?'<img src="'+ts+'" loading="lazy">':'<div class="fill" style="background:'+s.color+'"></div>')+'</div>';
+    }).join('');
+    return '<div class="lcard" onclick="openLookMod('+l.id+')">'
+      +'<div class="lcname">'+xe(l.name)+'</div>'
+      +'<div class="lcdots">'+dots+'</div>'
+      +'<div class="lcsub">'+ss.length+' теней'+(pals.length?' · '+xe(pals.slice(0,2).join(', ')):'')+'</div>'
+      +'</div>';
+  }).join(''):'<div class="empty" style="grid-column:1/-1">нет образов — создай первый</div>';
+
+  var bg=document.getElementById('bgrid');
+  if(bg)bg.innerHTML=DB.shades.length?DB.shades.map(function(s){return card(s,'look');}).join(''):'<div class="empty">добавь тени сначала</div>';
+  var bp=document.getElementById('bpal');
+  if(bp)bp.innerHTML=cLook.length?cLook.map(function(s){
+    var ts=thumb(s);
+    return '<div class="bdot" onclick="pickLook('+s.id+')" title="'+xe(s.name)+'">'+(ts?'<img src="'+ts+'" loading="lazy">':'<div class="fill" style="background:'+s.color+'"></div>')+'</div>';
+  }).join(''):'<span class="bhint">нажми на тень ниже</span>';
+}
+function openLookMod(id){
+  var l=DB.looks.find(function(z){return z.id===id;}); if(!l)return;
+  var ss=l.shades.map(function(sid){return DB.shades.find(function(s){return s.id===sid;});}).filter(Boolean);
+  var groups={};
+  ss.forEach(function(s){var k=(s.palette||'без палетки')+'|'+(s.brand||'');if(!groups[k])groups[k]=[];groups[k].push(s);});
+  var topDots=ss.slice(0,12).map(function(s){
+    var ts=thumb(s);
+    return '<div style="width:36px;height:36px;border-radius:50%;overflow:hidden;position:relative;box-shadow:0 2px 7px rgba(0,0,0,.15)">'
+      +(ts?'<img src="'+ts+'" style="width:100%;height:100%;object-fit:cover">':'<div style="position:absolute;inset:0;background:'+s.color+'"></div>')+'</div>';
+  }).join('');
+  var gHtml=Object.entries(groups).map(function(e){
+    var parts=e[0].split('|'),pal=parts[0],brand=parts[1];
+    var sh=e[1].map(function(s){
+      var ts=thumb(s);
+      return '<div class="lps"><div class="lpd">'+(ts?'<img src="'+ts+'" style="width:100%;height:100%;object-fit:cover">':'<div class="fill" style="background:'+s.color+'"></div>')+'</div>'
+        +'<div><div style="font-size:13px;font-weight:500">'+xe(s.name)+'</div>'+(s.finish?'<span class="ftag '+finCls(s.finish)+'">'+s.finish+'</span>':'')+'</div></div>';
+    }).join('');
+    return '<div class="lpg"><div class="lph">'+xe(pal)+(brand?' <span style="color:var(--tx3);font-weight:400">· '+xe(brand)+'</span>':'')+'</div>'+sh+'</div>';
+  }).join('');
+  document.getElementById('m-look-b').innerHTML=
+    '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:1rem">'+topDots+'</div>'
+    +'<div style="font-family:Cormorant Garamond,serif;font-size:23px;font-weight:300;margin-bottom:1rem">'+xe(l.name)+'</div>'
+    +'<div style="font-size:11px;font-weight:500;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">тени по палеткам</div>'
+    +gHtml
+    +'<div style="display:flex;gap:7px;margin-top:1.25rem">'
+    +'<button class="btn btn-line" style="flex:1" onclick="closeLookMod()">закрыть</button>'
+    +'<button class="btn btn-red"  style="flex:1" onclick="delLook('+id+');closeLookMod()">удалить</button>'
+    +'</div>';
+  document.getElementById('m-look').classList.add('on');
+}
+function closeLookMod(){document.getElementById('m-look').classList.remove('on');}
+
+// ═══════════════════════════
+// PALETTES
+// ═══════════════════════════
+function renderPals(){
+  var c=document.getElementById('pal-view');
+  if(!DB.shades.length){c.innerHTML='<div class="empty">добавь тени — они сгруппируются здесь</div>';return;}
+  var g={};
+  DB.shades.forEach(function(s){var k=(s.palette||'без палетки')+'||'+(s.brand||'');if(!g[k])g[k]=[];g[k].push(s);});
+  c.innerHTML=Object.entries(g).sort(function(a,b){return a[0].localeCompare(b[0],'ru');}).map(function(e){
+    var p=e[0].split('||')[0],br=e[0].split('||')[1],ss=e[1],n=ss.length;
+    return '<div class="pg"><div class="pgh"><span class="pgn">'+xe(p)+'</span>'+(br?'<span class="palgb">'+xe(br)+'</span>':'')+'<span class="palgc">'+n+' '+(n===1?'тень':n<5?'тени':'теней')+'</span></div><div class="grid">'+ss.map(function(s){return card(s,'view');}).join('')+'</div></div>';
+  }).join('');
+}
+
+// ═══════════════════════════
+// METHOD SWITCH (add page)
+// ═══════════════════════════
+function switchMethod(m){
+  ['web','photo'].forEach(function(x){
+    document.getElementById('mt-'+x).classList.toggle('on',x===m);
+    document.getElementById('mp-'+x).classList.toggle('on',x===m);
+  });
+}
+
+// ═══════════════════════════
+// GEMINI
+// ═══════════════════════════
+async function gemini(parts, search) {
+  // Build request for our proxy
+  var payload = { type: search ? 'search' : 'text', text: '' };
+  var textParts = [];
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i].text) textParts.push(parts[i].text);
+    if (parts[i].inlineData) {
+      payload.type = 'scan';
+      payload.imageBase64 = parts[i].inlineData.data;
+      payload.imageMime = parts[i].inlineData.mimeType;
+    }
+  }
+  payload.text = textParts.join('\n');
+  var r = await fetch('/api/gemini', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload)
+  });
+  if (!r.ok) {
+    var e = await r.json().catch(function(){return{};});
+    throw new Error(e.error || 'HTTP ' + r.status);
+  }
+  var d = await r.json();
+  if (!d.candidates || !d.candidates[0]) throw new Error('Пустой ответ');
+  return d.candidates[0].content.parts.map(function(p){return p.text||'';}).join('').replace(/```[a-z]*/gi,'').replace(/```/g,'').trim();
+}
+
+// ═══════════════════════════
+// WEB AUTOFILL
+// ═══════════════════════════
+async function doAF(){
+  var q=document.getElementById('af-q').value.trim(); if(!q)return;
+  var st=document.getElementById('af-st');
+  document.getElementById('af-res').style.display='none'; afData=[]; afSkip={};
+  st.innerHTML='<span class="spin"></span>ищу в интернете...';
+  var prompt='Search for eyeshadow palette: "'+q+'". Find every shade.\n'
+    +'Return ONLY this JSON (no markdown, start with {):\n'
+    +'{"brand":"...","palette":"...","description":"1 sentence","shades":[{"name":"...","color":"#hex","finish":"матовый OR шиммер OR глиттер OR дуохром OR прессованный","notes":"optional"}]}';
+  try{
+    var txt=await gemini([{text:prompt}],true);
+    var m=txt.match(/\{[\s\S]*\}/); if(m)txt=m[0];
+    var p=JSON.parse(txt);
+    if(!p.shades||!p.shades.length)throw new Error('Тени не найдены для «'+q+'»');
+    afData=p.shades.map(function(s,i){return Object.assign({i:i},s);});
+    document.getElementById('af-brand').value=p.brand||'';
+    document.getElementById('af-pal').value=p.palette||'';
+    document.getElementById('af-hdr').innerHTML='<div style="flex:1"><div style="font-size:15px;font-weight:500">'+xe(p.palette||q)+'</div><div style="font-size:12px;color:var(--tx2)">'+xe(p.brand||'')+(p.description?' · '+xe(p.description):'')+'</div></div>';
+    st.innerHTML='✓ найдено '+afData.length+' теней';
+    renderAFC(); document.getElementById('af-res').style.display='block';
+  }catch(e){st.innerHTML='⚠ '+e.message;console.error(e);}
+}
+var FINS=['матовый','шиммер','глиттер','дуохром','прессованный','другой'];
+function renderAFC(){
+  document.getElementById('af-cards').innerHTML=afData.map(function(s){
+    var sk=afSkip[s.i];
+    var opts=FINS.map(function(f){return'<option'+(s.finish===f?' selected':'')+'>'+f+'</option>';}).join('');
+    return '<div class="sc'+(sk?' skip':'')+'" id="afc'+s.i+'">'
+      +'<div class="sc-sw" onclick="afTog('+s.i+')">'
+      +'<div class="sc-fill" style="background:'+s.color+'"></div>'
+      +'<div class="sc-ov"><div class="sc-tog">'+(sk?'+':'✕')+'</div></div>'
+      +'</div>'
+      +'<div class="sc-b">'
+      +'<input value="'+xe(s.name)+'" oninput="afData['+s.i+'].name=this.value;updAFC()">'
+      +'<input value="'+s.color+'" oninput="afCC(this,'+s.i+')">'
+      +'<select onchange="afData['+s.i+'].finish=this.value">'+opts+'</select>'
+      +(s.notes?'<div style="font-size:10px;color:var(--tx3);line-height:1.3">'+xe(s.notes)+'</div>':'')
+      +'<div class="sc-lbl">'+(sk?'пропустить':'✓ добавить')+'</div>'
+      +'</div></div>';
+  }).join('');
+  updAFC();
+}
+function afTog(i){
+  afSkip[i]=!afSkip[i];
+  var c=document.getElementById('afc'+i);
+  c.classList.toggle('skip',afSkip[i]);
+  c.querySelector('.sc-tog').textContent=afSkip[i]?'+':'✕';
+  c.querySelector('.sc-lbl').textContent=afSkip[i]?'пропустить':'✓ добавить';
+  updAFC();
+}
+function afCC(el,i){var v=el.value.trim();afData[i].color=v;if(/^#[0-9a-fA-F]{6}$/.test(v))document.getElementById('afc'+i).querySelector('.sc-fill').style.background=v;}
+function updAFC(){var n=afData.filter(function(s){return !afSkip[s.i];}).length;document.getElementById('af-cnt').innerHTML='Будет добавлено: <b>'+n+'</b> из '+afData.length;}
+function addAF(){
+  var brand=document.getElementById('af-brand').value.trim();
+  var pal=document.getElementById('af-pal').value.trim();
+  var toAdd=afData.filter(function(s){return !afSkip[s.i]&&s.name.trim();});
+  if(!toAdd.length){alert('Нет теней для добавления');return;}
+  toAdd.forEach(function(s){DB.shades.push({id:Date.now()+Math.random(),name:s.name.trim(),brand:brand,palette:pal,color:s.color,finish:s.finish,notes:s.notes||'',refs:[]});});
+  save();updSel();renderShades();resetAF();go('shades');
+}
+function resetAF(){afData=[];afSkip={};document.getElementById('af-res').style.display='none';document.getElementById('af-st').textContent='';document.getElementById('af-q').value='';}
+
+// ═══════════════════════════
+// SCAN
+// ═══════════════════════════
+function onDrop(e){e.preventDefault();document.getElementById('dz').classList.remove('over');var f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadScan(f);}
+function onFile(e){var f=e.target.files[0];if(f)loadScan(f);}
+function loadScan(file){
+  var r=new FileReader();
+  r.onload=function(ev){
+    var du=ev.target.result;
+    var p=document.getElementById('sc-prev');p.src=du;p.style.display='block';
+    var m=du.match(/^data:([^;]+);/);scMime=m?m[1]:'image/jpeg';scB64=du.split(',')[1];
+    doScan();
+  };
+  r.readAsDataURL(file);
+}
+async function doScan(){
+  var st=document.getElementById('sc-st');
+  document.getElementById('sc-res').style.display='none';scData=[];
+  st.innerHTML='<span class="spin"></span>Gemini анализирует палетку...';
+  var prompt='Analyze this eyeshadow palette photo. Identify every pan.\nReturn ONLY raw JSON array (no markdown):\n[{"name":"descriptive English name","color":"#hexcode","finish":"матовый OR шиммер OR глиттер OR дуохром OR прессованный"}]';
+  try{
+    var txt=await gemini([{inlineData:{mimeType:scMime,data:scB64}},{text:prompt}],false);
+    var m=txt.match(/\[[\s\S]*\]/);if(m)txt=m[0];
+    var parsed=JSON.parse(txt);
+    if(!Array.isArray(parsed)||!parsed.length)throw new Error('Тени не найдены');
+    scData=parsed.map(function(s,i){return{i:i,skip:false,name:s.name||'Shade '+(i+1),color:s.color||'#888',finish:s.finish||'матовый'};});
+    st.innerHTML='✓ найдено '+scData.length+' теней';
+    renderSCC();document.getElementById('sc-res').style.display='block';
+  }catch(e){st.innerHTML='⚠ '+e.message;console.error(e);}
+}
+function renderSCC(){
+  document.getElementById('sc-cards').innerHTML=scData.map(function(s){
+    var opts=FINS.map(function(f){return'<option'+(s.finish===f?' selected':'')+'>'+f+'</option>';}).join('');
+    return '<div class="sc'+(s.skip?' skip':'')+'" id="scc'+s.i+'">'
+      +'<div class="sc-sw" onclick="scTog('+s.i+')">'
+      +'<div class="sc-fill" style="background:'+s.color+'"></div>'
+      +'<div class="sc-ov"><div class="sc-tog">'+(s.skip?'+':'✕')+'</div></div>'
+      +'</div>'
+      +'<div class="sc-b">'
+      +'<input value="'+xe(s.name)+'" oninput="scData['+s.i+'].name=this.value;updSCC()">'
+      +'<input value="'+s.color+'" oninput="scCC(this,'+s.i+')">'
+      +'<select onchange="scData['+s.i+'].finish=this.value">'+opts+'</select>'
+      +'<div class="sc-lbl">'+(s.skip?'пропустить':'✓ добавить')+'</div>'
+      +'</div></div>';
+  }).join('');
+  updSCC();
+}
+function scTog(i){scData[i].skip=!scData[i].skip;var c=document.getElementById('scc'+i);c.classList.toggle('skip',scData[i].skip);c.querySelector('.sc-tog').textContent=scData[i].skip?'+':'✕';c.querySelector('.sc-lbl').textContent=scData[i].skip?'пропустить':'✓ добавить';updSCC();}
+function scCC(el,i){var v=el.value.trim();scData[i].color=v;if(/^#[0-9a-fA-F]{6}$/.test(v))document.getElementById('scc'+i).querySelector('.sc-fill').style.background=v;}
+function updSCC(){var n=scData.filter(function(s){return !s.skip;}).length;document.getElementById('sc-cnt').innerHTML='Будет добавлено: <b>'+n+'</b> из '+scData.length;}
+function addScan(){
+  var brand=document.getElementById('sc-brand').value.trim();
+  var pal=document.getElementById('sc-pal').value.trim();
+  var toAdd=scData.filter(function(s){return !s.skip&&s.name.trim();});
+  if(!toAdd.length){alert('Нет теней для добавления');return;}
+  toAdd.forEach(function(s){DB.shades.push({id:Date.now()+Math.random(),name:s.name.trim(),brand:brand,palette:pal,color:s.color,finish:s.finish,notes:'',refs:[]});});
+  save();updSel();renderShades();resetScan();go('shades');
+}
+function resetScan(){scData=[];scB64=null;document.getElementById('sc-prev').style.display='none';document.getElementById('sc-res').style.display='none';document.getElementById('sc-st').textContent='';var inp=document.querySelector('#dz input[type=file]');if(inp)inp.value='';document.getElementById('sc-brand').value='';document.getElementById('sc-pal').value='';}
+
+// ═══════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════
+function exportDB(){
+  var blob=new Blob([JSON.stringify({shades:DB.shades,looks:DB.looks,v:5,at:new Date().toISOString()},null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='eyeshadow-vault.json';a.click();
+}
+function importDB(e){
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    try{
+      var d=JSON.parse(ev.target.result);
+      if(!d.shades){alert('Неверный формат');return;}
+      if(!confirm('Импортировать '+d.shades.length+' теней?'))return;
+      var ids=new Set(DB.shades.map(function(s){return s.id;}));
+      d.shades.forEach(function(s){if(!ids.has(s.id))DB.shades.push(s);});
+      if(d.looks){var li=new Set(DB.looks.map(function(l){return l.id;}));d.looks.forEach(function(l){if(!li.has(l.id))DB.looks.push(l);});}
+      save();updSel();renderShades();alert('Готово!');
+    }catch(err){alert('Ошибка чтения файла');}
+  };
+  r.readAsText(f);e.target.value='';
+}
+
+// ═══════════════════════════
+// UTIL
+// ═══════════════════════════
+function xe(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ═══════════════════════════
+// INIT
+// ═══════════════════════════
+if(!DB.shades.length){
+  DB.shades=[
+    {id:1,name:'Rose Gold',brand:'MAC',palette:'Velvet Dusk',color:'#C9876A',finish:'шиммер',notes:'',refs:[]},
+    {id:2,name:'Midnight',brand:'Urban Decay',palette:'Naked Smoky',color:'#2A1F3D',finish:'матовый',notes:'',refs:[]},
+    {id:3,name:'Stardust',brand:'Charlotte Tilbury',palette:'Pillow Talk',color:'#E8B4CB',finish:'глиттер',notes:'Невероятная пигментация',expiry:'2026-06',refs:[]},
+    {id:4,name:'Copper Haze',brand:'Natasha Denona',palette:'Nude',color:'#A0522D',finish:'дуохром',notes:'',refs:[]},
+    {id:5,name:'Soft Taupe',brand:'Urban Decay',palette:'Naked 2',color:'#8B7355',finish:'матовый',notes:'',expiry:'2024-06',refs:[]}
+  ];
+  localStorage.setItem('ev5_s',JSON.stringify(DB.shades));
+  localStorage.setItem('ev5_l',JSON.stringify(DB.looks));
+}
+document.getElementById('st-n').textContent=DB.shades.length;
+document.getElementById('st-l').textContent=DB.looks.length;
+updSel();renderShades();
+
+</script>
+</body>
+</html>
